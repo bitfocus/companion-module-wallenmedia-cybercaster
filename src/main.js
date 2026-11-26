@@ -33,6 +33,7 @@ export default class ModuleInstance extends InstanceBase {
 	async configUpdated(config) {
 		this.log('debug', 'Config updated')
 		this.config = config
+		this.updatePresets() // the language setting changes the preset button text
 		this.openConnection()
 	}
 
@@ -67,10 +68,12 @@ export default class ModuleInstance extends InstanceBase {
 			{
 				id: 'important-line',
 				type: 'static-text',
-				label: 'Important info',
+				label: 'Before you start',
 				width: 12,
 				value:
-					'Adjusting the API Polling Interval can impact performance. <br />A lower invterval allows for more responsive feedback, but may impact CPU usage. <br />See the help section for more details.',
+					'CyberCaster listens for Companion on port <b>5000</b> by default, and the connection is enabled out of the box. ' +
+					'To change the port, or to turn the connection off, open CyberCaster and go to ' +
+					'<b>Settings &rarr; Advanced &rarr; Companion</b>.',
 			},
 			{
 				type: 'textinput',
@@ -90,6 +93,18 @@ export default class ModuleInstance extends InstanceBase {
 				max: 65535,
 				step: 1,
 				regex: Regex.PORT,
+			},
+			{
+				type: 'dropdown',
+				id: 'language',
+				label: 'Preset button language',
+				width: 12,
+				default: 'en',
+				choices: [
+					{ id: 'en', label: 'English' },
+					{ id: 'sv', label: 'Svenska' },
+				],
+				tooltip: 'Language of the text on preset buttons. Buttons you have already placed are not changed.',
 			},
 		]
 	}
@@ -113,13 +128,11 @@ export default class ModuleInstance extends InstanceBase {
 	setupConnection(connection) {
 		connection.on('connect', () => {
 			console.log('Connected')
-			// this.updateStatus(InstanceStatus.Ok)			
+			// this.updateStatus(InstanceStatus.Ok)
 		})
 		connection.on('data', (buffer) => {
 			console.log('Got data')
 			const strData = buffer.toString()
-
-
 
 			try {
 				const payload = JSON.parse(strData)
@@ -128,15 +141,14 @@ export default class ModuleInstance extends InstanceBase {
 					for (const item of payload) {
 						this.setVariableValues(item)
 					}
-				}
-				else {
+				} else {
 					this.setVariableValues(payload)
 				}
 
 				// for (const keypair of Object.entries(payload)) {
 				// 	console.log(keypair)
 				// }
-				this.checkFeedbacks('hasSpeaker', 'hasChapter', 'isPaused', 'isLive', 'isEnded', 'isScheduled');
+				this.checkFeedbacks('hasSpeaker', 'hasChapter', 'isPaused', 'isLive', 'isEnded', 'isScheduled')
 			} catch (err) {
 				console.log('Error parsing data')
 			}
@@ -144,12 +156,11 @@ export default class ModuleInstance extends InstanceBase {
 		})
 		connection.on('status_change', (status, message) => {
 			console.log('Connection got a status change', message)
-			this.checkFeedbacks('CCConnected');
+			this.checkFeedbacks('CCConnected')
 			this.updateStatus(status, message)
 		})
 		connection.on('error', (error) => {
 			console.log('Connection got an error', error)
 		})
 	}
-
 }

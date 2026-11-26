@@ -46,9 +46,9 @@ export async function UpdateFeedbacks(self) {
 			},
 		},
 		isPaused: {
-			name: "Broadcast paused",
-			type: "boolean",
-			label: "CyberCaster Broadcast is paused",
+			name: 'Broadcast paused',
+			type: 'boolean',
+			label: 'CyberCaster Broadcast is paused',
 			defaultStyle: {
 				bgcolor: combineRgb(255, 0, 0),
 				color: combineRgb(0, 0, 0),
@@ -57,12 +57,12 @@ export async function UpdateFeedbacks(self) {
 			callback: () => {
 				const state = Number(self.getVariableValue('broadcast_state'))
 				return state === 350
-			}
+			},
 		},
 		isLive: {
-			name: "Broadcast live",
-			type: "boolean",
-			label: "CyberCaster Broadcast is live",
+			name: 'Broadcast live',
+			type: 'boolean',
+			label: 'CyberCaster Broadcast is live',
 			defaultStyle: {
 				bgcolor: combineRgb(255, 0, 0),
 				color: combineRgb(0, 0, 0),
@@ -71,12 +71,12 @@ export async function UpdateFeedbacks(self) {
 			callback: () => {
 				const state = Number(self.getVariableValue('broadcast_state'))
 				return state === 300
-			}
+			},
 		},
 		isEnded: {
-			name: "Broadcast ended",
-			type: "boolean",
-			label: "CyberCaster Broadcast is ended",
+			name: 'Broadcast ended',
+			type: 'boolean',
+			label: 'CyberCaster Broadcast is ended',
 			defaultStyle: {
 				bgcolor: combineRgb(255, 0, 0),
 				color: combineRgb(0, 0, 0),
@@ -85,12 +85,12 @@ export async function UpdateFeedbacks(self) {
 			callback: () => {
 				const state = Number(self.getVariableValue('broadcast_state'))
 				return state === 400
-			}
+			},
 		},
 		isScheduled: {
-			name: "Broadcast scheduled",
-			type: "boolean",
-			label: "CyberCaster Broadcast is scheduled",
+			name: 'Broadcast scheduled',
+			type: 'boolean',
+			label: 'CyberCaster Broadcast is scheduled',
 			defaultStyle: {
 				bgcolor: combineRgb(255, 0, 0),
 				color: combineRgb(0, 0, 0),
@@ -99,7 +99,7 @@ export async function UpdateFeedbacks(self) {
 			callback: () => {
 				const state = Number(self.getVariableValue('broadcast_state'))
 				return state === 200
-			}
-		}
+			},
+		},
 	})
 }

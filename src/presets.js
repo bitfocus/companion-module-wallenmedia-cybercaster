@@ -74,7 +74,8 @@ presets['viewer_count'] = {
 	type: 'simple',
 	name: 'Viewer count',
 	style: {
-		text: 'Antal tittare\n$(CyberCaster:viewers_current) / $(CyberCaster:viewers_max)',
+		// Overwritten by UpdatePresets() according to the Language setting.
+		text: 'Viewers\n$(CyberCaster:viewers_current) / $(CyberCaster:viewers_max)',
 		size: 'auto',
 		color: combineRgb(255, 255, 255),
 		bgcolor: combineRgb(0, 0, 0),
@@ -329,7 +330,9 @@ presets['broadcast_state'] = {
 	type: 'simple',
 	name: 'Broadcast state',
 	style: {
-		text: `Sändning\nStatus`,
+		// This and the feedback texts below are overwritten by UpdatePresets()
+		// according to the Language setting.
+		text: `Broadcast\nStatus`,
 		size: 14,
 		color: combineRgb(255, 255, 255),
 		bgcolor: combineRgb(0, 0, 0),
@@ -344,7 +347,7 @@ presets['broadcast_state'] = {
 				// The style property is only valid for 'boolean' feedbacks, and defines the style change it will have.
 				color: combineRgb(67, 67, 67),
 				bgcolor: combineRgb(255, 195, 0),
-				text: 'Sändning\nFöre',
+				text: 'Broadcast\nScheduled',
 			},
 		},
 		{
@@ -354,7 +357,7 @@ presets['broadcast_state'] = {
 				// The style property is only valid for 'boolean' feedbacks, and defines the style change it will have.
 				color: combineRgb(255, 255, 255),
 				bgcolor: combineRgb(60, 140, 60),
-				text: 'Sändning\nLive',
+				text: 'Broadcast\nLive',
 			},
 		},
 		{
@@ -364,7 +367,7 @@ presets['broadcast_state'] = {
 				// The style property is only valid for 'boolean' feedbacks, and defines the style change it will have.
 				color: combineRgb(255, 255, 255),
 				bgcolor: combineRgb(255, 0, 0),
-				text: 'Sändning\nPausad',
+				text: 'Broadcast\nPaused',
 			},
 		},
 		{
@@ -374,10 +377,42 @@ presets['broadcast_state'] = {
 				// The style property is only valid for 'boolean' feedbacks, and defines the style change it will have.
 				color: combineRgb(255, 255, 255),
 				bgcolor: combineRgb(70, 60, 140),
-				text: 'Sändning\nAvslutad',
+				text: 'Broadcast\nEnded',
 			},
 		},
 	],
+}
+
+// Button face text follows the module's Language setting, because that is what an
+// operator reads on the hardware. Action, variable, feedback and preset *names* stay
+// English -- they are developer-facing and match the rest of the Companion ecosystem.
+const TEXT = {
+	en: {
+		viewers: 'Viewers',
+		broadcast: 'Broadcast',
+		status: 'Status',
+		scheduled: 'Scheduled',
+		live: 'Live',
+		paused: 'Paused',
+		ended: 'Ended',
+	},
+	sv: {
+		viewers: 'Antal tittare',
+		broadcast: 'Sändning',
+		status: 'Status',
+		scheduled: 'Före',
+		live: 'Live',
+		paused: 'Pausad',
+		ended: 'Avslutad',
+	},
+}
+
+// Which TEXT key each broadcast-state feedback paints onto the button.
+const STATE_TEXT_KEY = {
+	isScheduled: 'scheduled',
+	isLive: 'live',
+	isPaused: 'paused',
+	isEnded: 'ended',
 }
 
 // Module API 2.0 replaced the per-preset 'category' string with an explicit list of
@@ -396,14 +431,7 @@ const structure = [
 	{
 		id: 'chapters',
 		name: 'Chapters',
-		definitions: [
-			'current_chapter',
-			'chapter_focus',
-			'chapter_up',
-			'chapter_down',
-			'chapter_trigger',
-			'clear_chapter',
-		],
+		definitions: ['current_chapter', 'chapter_focus', 'chapter_up', 'chapter_down', 'chapter_trigger', 'clear_chapter'],
 	},
 	{
 		id: 'broadcast',
@@ -413,5 +441,14 @@ const structure = [
 ]
 
 export async function UpdatePresets(self) {
+	const t = TEXT[self.config?.language === 'sv' ? 'sv' : 'en']
+
+	presets['viewer_count'].style.text = `${t.viewers}\n$(CyberCaster:viewers_current) / $(CyberCaster:viewers_max)`
+	presets['broadcast_state'].style.text = `${t.broadcast}\n${t.status}`
+	for (const feedback of presets['broadcast_state'].feedbacks) {
+		const key = STATE_TEXT_KEY[feedback.feedbackId]
+		if (key) feedback.style.text = `${t.broadcast}\n${t[key]}`
+	}
+
 	self.setPresetDefinitions(structure, presets)
 }

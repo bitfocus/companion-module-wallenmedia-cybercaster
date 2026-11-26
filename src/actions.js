@@ -70,16 +70,15 @@ export function UpdateActions(self) {
 						// vi är pausade skicka live
 						self.log('debug', `send state 300 to CC`)
 						self.connection?.isConnected && self.connection.send(JSON.stringify({ state: 300 }))
-					}
-					else {
+					} else {
 						self.log('debug', `No action needed, state = ${state}`)
 					}
 					self.log('info', `Toggle pause action, state = ${state}`)
 				} catch (error) {
 					self.log('error', error?.message)
 				}
-			}
-		}
+			},
+		},
 	})
 }
 
