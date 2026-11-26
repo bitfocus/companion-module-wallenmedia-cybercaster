@@ -41,8 +41,7 @@ const presets = {}
 // 	feedbacks: [], // You can add some presets from your module here
 // }
 presets['connection_status'] = {
-	type: 'button',
-	category: 'Info',
+	type: 'simple',
 	name: 'Connection status',
 	style: {
 		text: '',
@@ -72,8 +71,7 @@ presets['connection_status'] = {
 	],
 }
 presets['viewer_count'] = {
-	type: 'button',
-	category: 'Info',
+	type: 'simple',
 	name: 'Viewer count',
 	style: {
 		text: 'Antal tittare\n$(CyberCaster:viewers_current) / $(CyberCaster:viewers_max)',
@@ -82,10 +80,11 @@ presets['viewer_count'] = {
 		bgcolor: combineRgb(0, 0, 0),
 		show_topbar: false,
 	},
+	steps: [],
+	feedbacks: [],
 }
 presets['current_viewer_count'] = {
-	type: 'button',
-	category: 'Info',
+	type: 'simple',
 	name: 'Current viewers',
 	style: {
 		text: '$(CyberCaster:viewers_current)',
@@ -94,11 +93,12 @@ presets['current_viewer_count'] = {
 		bgcolor: combineRgb(0, 0, 0),
 		show_topbar: false,
 	},
+	steps: [],
+	feedbacks: [],
 }
 
 presets['max_viewer_count'] = {
-	type: 'button',
-	category: 'Info',
+	type: 'simple',
 	name: 'Max viewers count',
 	style: {
 		text: '$(CyberCaster:viewers_max)',
@@ -107,11 +107,12 @@ presets['max_viewer_count'] = {
 		bgcolor: combineRgb(0, 0, 0),
 		show_topbar: false,
 	},
+	steps: [],
+	feedbacks: [],
 }
 
 presets['clear_speaker'] = {
-	type: 'button',
-	category: 'Speakers',
+	type: 'simple',
 	name: 'Clear Speaker',
 	style: {
 		// This is the minimal set of style properties you must define
@@ -150,8 +151,7 @@ presets['clear_speaker'] = {
 	],
 }
 presets['clear_chapter'] = {
-	type: 'button',
-	category: 'Chapters',
+	type: 'simple',
 	name: 'Clear Chapter',
 	style: {
 		// This is the minimal set of style properties you must define
@@ -190,8 +190,7 @@ presets['clear_chapter'] = {
 	],
 }
 presets['chapter_up'] = {
-	type: 'button',
-	category: 'Chapters',
+	type: 'simple',
 	name: 'Chapter Up',
 	style: {
 		// This is the minimal set of style properties you must define
@@ -219,8 +218,7 @@ presets['chapter_up'] = {
 	feedbacks: [],
 }
 presets['chapter_down'] = {
-	type: 'button',
-	category: 'Chapters',
+	type: 'simple',
 	name: 'Chapter Down',
 	style: {
 		// This is the minimal set of style properties you must define
@@ -248,8 +246,7 @@ presets['chapter_down'] = {
 	feedbacks: [],
 }
 presets['chapter_trigger'] = {
-	type: 'button',
-	category: 'Chapters',
+	type: 'simple',
 	name: 'Chapter Trigger',
 	style: {
 		// This is the minimal set of style properties you must define
@@ -277,8 +274,7 @@ presets['chapter_trigger'] = {
 	feedbacks: [],
 }
 presets['chapter_focus'] = {
-	type: 'button',
-	category: 'Chapters',
+	type: 'simple',
 	name: 'Focused Chapter',
 	style: {
 		text: '$(CyberCaster:focused_chapter)',
@@ -292,8 +288,7 @@ presets['chapter_focus'] = {
 }
 
 presets['current_chapter'] = {
-	type: 'button',
-	category: 'Chapters',
+	type: 'simple',
 	name: 'Current Chapter',
 	style: {
 		text: '$(CyberCaster:chapter)',
@@ -306,8 +301,7 @@ presets['current_chapter'] = {
 }
 
 presets['toggle_pause'] = {
-	type: 'button',
-	category: 'Broadcast',
+	type: 'simple',
 	name: 'Toggle Pause',
 	style: {
 		text: ``,
@@ -332,8 +326,7 @@ presets['toggle_pause'] = {
 }
 
 presets['broadcast_state'] = {
-	type: 'button',
-	category: 'Info',
+	type: 'simple',
 	name: 'Broadcast state',
 	style: {
 		text: `Sändning\nStatus`,
@@ -387,6 +380,38 @@ presets['broadcast_state'] = {
 	],
 }
 
+// Module API 2.0 replaced the per-preset 'category' string with an explicit list of
+// sections, passed alongside the definitions. The ids below must match the keys above.
+const structure = [
+	{
+		id: 'info',
+		name: 'Info',
+		definitions: ['connection_status', 'viewer_count', 'current_viewer_count', 'max_viewer_count', 'broadcast_state'],
+	},
+	{
+		id: 'speakers',
+		name: 'Speakers',
+		definitions: ['clear_speaker'],
+	},
+	{
+		id: 'chapters',
+		name: 'Chapters',
+		definitions: [
+			'current_chapter',
+			'chapter_focus',
+			'chapter_up',
+			'chapter_down',
+			'chapter_trigger',
+			'clear_chapter',
+		],
+	},
+	{
+		id: 'broadcast',
+		name: 'Broadcast',
+		definitions: ['toggle_pause'],
+	},
+]
+
 export async function UpdatePresets(self) {
-	self.setPresetDefinitions(presets)
+	self.setPresetDefinitions(structure, presets)
 }
