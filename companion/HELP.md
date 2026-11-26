@@ -1,8 +1,12 @@
 ## CyberCaster
 
-Control a [CyberCaster](https://cybercaster.se/) live broadcast from Companion: set the
-speaker and chapter on screen, step through the agenda, pause and resume the stream, and
-show live viewer counts on your buttons.
+Control a [CyberCaster](https://cybercaster.se/) live broadcast from Companion: put a
+speaker on screen, step through the agenda, pause and resume the stream, and show live
+viewer counts on your buttons.
+
+The connection also works the other way: CyberCaster's live state arrives in Companion as
+variables, so the current speaker can drive a lower third in vMix, a text source in OBS,
+or anything else Companion talks to.
 
 ### Before you connect
 
@@ -26,14 +30,26 @@ its settings, and that the port matches on both sides.
 
 ### Actions
 
-| Action              | Description                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------------ |
-| **Set Speaker**     | Puts a speaker name on screen. Send an empty name to clear it.                                         |
-| **Set Chapter**     | Puts a chapter title on screen. Send an empty title to clear it.                                       |
-| **Chapter up**      | Moves the focus up the chapter list.                                                                   |
-| **Chapter down**    | Moves the focus down the chapter list.                                                                 |
-| **Trigger Chapter** | Makes the focused chapter the current one.                                                             |
-| **Toggle Pause**    | Pauses a live broadcast, or resumes a paused one. Does nothing if the broadcast is not live or paused. |
+| Action              | Description                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Set Speaker**     | Puts a speaker on screen. If the name is not already in CyberCaster's speaker list it is added. Send an empty name to clear the speaker. See the note below. |
+| **Set Chapter**     | Send an empty title to clear the current chapter. See the note below — setting a title is not supported yet.                                                 |
+| **Chapter up**      | Moves the focus up the chapter list.                                                                                                                         |
+| **Chapter down**    | Moves the focus down the chapter list.                                                                                                                       |
+| **Trigger Chapter** | Makes the focused chapter the current one.                                                                                                                   |
+| **Toggle Pause**    | Pauses a live broadcast, or resumes a paused one. Does nothing if the broadcast is not live or paused.                                                       |
+
+#### Notes on Set Speaker and Set Chapter
+
+**Set Speaker** adds the name to CyberCaster's speaker list if it is not already there.
+Whether it also goes on screen immediately depends on the **auto** toggle on
+CyberCaster's live page: with auto on, the speaker is triggered straight away; with auto
+off, the name is added to the list and an operator triggers it in CyberCaster.
+
+**Set Chapter** currently only supports _clearing_ the chapter, by sending an empty
+title. Sending a title has no effect — CyberCaster does not yet act on it. Use **Chapter
+up**, **Chapter down** and **Trigger Chapter** to move through chapters that already
+exist in the agenda.
 
 ### Feedbacks
 
