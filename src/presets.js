@@ -1,5 +1,5 @@
-const { combineRgb } = require('@companion-module/base')
-const {
+import { combineRgb } from '@companion-module/base'
+import {
 	chapterUpIcon,
 	onlineIcon,
 	offlineIcon,
@@ -8,8 +8,8 @@ const {
 	chapterTriggerIcon,
 	chapterClearIcon,
 	pauseIcon,
-} = require('./base64icons.js')
-const feedbacks = require('./feedbacks')
+} from './base64icons.js'
+
 const presets = {}
 
 // presets[`my_first_preset`] = {
@@ -387,6 +387,6 @@ presets['broadcast_state'] = {
 	],
 }
 
-module.exports = async function (self) {
+export async function UpdatePresets(self) {
 	self.setPresetDefinitions(presets)
 }

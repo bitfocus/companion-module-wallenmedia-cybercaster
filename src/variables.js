@@ -1,4 +1,4 @@
-module.exports = async function (self) {
+export async function UpdateVariableDefinitions(self) {
 	self.setVariableDefinitions([
 		{ variableId: 'speaker', name: 'Current speaker' },
 		{ variableId: 'next_speaker', name: 'Next speaker' },

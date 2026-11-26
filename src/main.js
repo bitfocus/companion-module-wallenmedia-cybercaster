@@ -1,11 +1,13 @@
-const { InstanceBase, Regex, runEntrypoint, InstanceStatus, TCPHelper } = require('@companion-module/base')
-const UpgradeScripts = require('./upgrades')
-const UpdateActions = require('./actions')
-const UpdateFeedbacks = require('./feedbacks')
-const UpdateVariableDefinitions = require('./variables')
-const UpdatePresets = require('./presets')
+import { InstanceBase, Regex, InstanceStatus, TCPHelper } from '@companion-module/base'
+import { UpgradeScripts } from './upgrades.js'
+import { UpdateActions } from './actions.js'
+import { UpdateFeedbacks } from './feedbacks.js'
+import { UpdateVariableDefinitions } from './variables.js'
+import { UpdatePresets } from './presets.js'
 
-class ModuleInstance extends InstanceBase {
+export { UpgradeScripts }
+
+export default class ModuleInstance extends InstanceBase {
 	constructor(internal) {
 		super(internal)
 	}
@@ -149,8 +151,4 @@ class ModuleInstance extends InstanceBase {
 		// 	this.connection.isConnected && this.connection.send(JSON.stringify({ type: 'companion' }))
 		// }, 3000)
 	}
-
-
 }
-
-runEntrypoint(ModuleInstance, UpgradeScripts)
