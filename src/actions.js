@@ -28,7 +28,7 @@ export function UpdateActions(self) {
 			],
 			callback: async (event) => {
 				self?.log('info', `Set speaker to ${event.options.speaker}`)
-				self?.connection.isConnected && self.connection.send(JSON.stringify({ speaker: event.options.speaker }))
+				self.connection?.isConnected && self.connection.send(JSON.stringify({ speaker: event.options.speaker }))
 			},
 		},
 		set_chapter: {
@@ -43,7 +43,7 @@ export function UpdateActions(self) {
 			],
 			callback: async (event) => {
 				self?.log('info', `Set chapter to ${event.options.chapter}`)
-				self?.connection.isConnected && self.connection.send(JSON.stringify({ chapter: event.options.chapter }))
+				self.connection?.isConnected && self.connection.send(JSON.stringify({ chapter: event.options.chapter }))
 			},
 		},
 		chapterUp: {
@@ -51,7 +51,7 @@ export function UpdateActions(self) {
 			options: [],
 			callback: (event) => {
 				self?.log('info', 'Chapter up action')
-				self?.connection.isConnected && self.connection.send(JSON.stringify({ navigate: 'chapter_up' }))
+				self.connection?.isConnected && self.connection.send(JSON.stringify({ navigate: 'chapter_up' }))
 			},
 		},
 		chapterDown: {
@@ -59,7 +59,7 @@ export function UpdateActions(self) {
 			options: [],
 			callback: () => {
 				self?.log('info', 'Chapter down action')
-				self?.connection.isConnected && self.connection.send(JSON.stringify({ navigate: 'chapter_down' }))
+				self.connection?.isConnected && self.connection.send(JSON.stringify({ navigate: 'chapter_down' }))
 			},
 		},
 		chapterTrigger: {
@@ -67,7 +67,7 @@ export function UpdateActions(self) {
 			options: [],
 			callback: (action) => {
 				self?.log('info', 'Chapter trigger action')
-				self?.connection.isConnected && self.connection.send(JSON.stringify({ navigate: 'chapter_trigger' }))
+				self.connection?.isConnected && self.connection.send(JSON.stringify({ navigate: 'chapter_trigger' }))
 			},
 		},
 		togglePause: {
@@ -81,11 +81,11 @@ export function UpdateActions(self) {
 					if (state === 300) {
 						// Vi är live, skicka pause
 						self.log('debug', `send state 350 to CC`)
-						self.connection.isConnected && self.connection.send(JSON.stringify({ state: 350 }))
+						self.connection?.isConnected && self.connection.send(JSON.stringify({ state: 350 }))
 					} else if (state === 350) {
 						// vi är pausade skicka live
 						self.log('debug', `send state 300 to CC`)
-						self.connection.isConnected && self.connection.send(JSON.stringify({ state: 300 }))
+						self.connection?.isConnected && self.connection.send(JSON.stringify({ state: 300 }))
 					}
 					else {
 						self.log('debug', `No action needed, state = ${state}`)

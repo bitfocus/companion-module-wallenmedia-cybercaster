@@ -15,34 +15,49 @@ export default class ModuleInstance extends InstanceBase {
 	async init(config) {
 		this.config = config
 
-		const { host, port } = this.config
-		this.connection = new TCPHelper(host, port, { reconnect: true, reconnect_interval: 2000 })
-		this.setupConnection(this.connection)
-
-		this.updateStatus(InstanceStatus.Connecting)
 		this.updateActions() // export actions
 		this.updateFeedbacks() // export feedbacks
 		this.updateVariableDefinitions() // export variable definitions
-		this.updatePresets() // Testing to define some presets
-		this.connect() // Connect to CC
+		this.updatePresets() // export presets
 		this.setVariableValues({ speaker: '', chapter: '' })
+
+		this.openConnection()
 	}
+
 	// When module gets deleted
 	async destroy() {
 		this.log('debug', 'destroy')
+		this.closeConnection()
 	}
 
 	async configUpdated(config) {
-		console.log('CyberCaster Config updated...')
+		this.log('debug', 'Config updated')
 		this.config = config
+		this.openConnection()
+	}
 
-		if (this.connection && this.connection.isConnected) {
-			console.log('Destroying old connection')
+	closeConnection() {
+		if (this.connection) {
 			this.connection.destroy()
+			this.connection = undefined
+		}
+	}
+
+	openConnection() {
+		this.closeConnection()
+
+		const { host, port } = this.config ?? {}
+		if (!host || !port) {
+			// TCPHelper starts connecting on its own as soon as it is constructed, and
+			// throws from that timer if the port is undefined -- which takes the whole
+			// module process down. So do not construct it until the config is usable.
+			this.updateStatus(InstanceStatus.BadConfig, 'Set the CyberCaster IP address and port')
+			return
 		}
 
-		const { host, port } = this.config
-		this.connection = new TCPHelper(host, port, { reconnect: false, reconnect_interval: 2000 })
+		this.log('info', `Connecting to CyberCaster at ${host}:${port}`)
+		this.updateStatus(InstanceStatus.Connecting)
+		this.connection = new TCPHelper(host, port, { reconnect: true, reconnect_interval: 2000 })
 		this.setupConnection(this.connection)
 	}
 
@@ -137,18 +152,4 @@ export default class ModuleInstance extends InstanceBase {
 		})
 	}
 
-	async connect() {
-		// https://bitfocus.github.io/companion-module-base/classes/TCPHelper.html
-		const { host, port } = this.config
-		// const cc = new TCPHelper(host, port, { reconnect: false, reconnect_interval: 500 })
-		console.log(`Connecting to CyberCaster at ${host}:${port}`)
-		this.connection.connect()
-
-		// setTimeout(() => {
-		// 	console.log('fake Connected!')
-		// 	//this.updateStatus(InstanceStatus.Ok)
-		// 	this.setVariableValues({ speaker: 'Carl', chapter: 'Nytt kapitel' })
-		// 	this.connection.isConnected && this.connection.send(JSON.stringify({ type: 'companion' }))
-		// }, 3000)
-	}
 }

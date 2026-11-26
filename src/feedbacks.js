@@ -39,7 +39,7 @@ export async function UpdateFeedbacks(self) {
 			},
 			options: [],
 			callback: () => {
-				return self?.connection.isConnected
+				return self.connection?.isConnected ?? false
 			},
 		},
 		hasSpeaker: {
