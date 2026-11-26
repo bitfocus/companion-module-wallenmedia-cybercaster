@@ -1,3 +1,5 @@
+const { combineRgb } = require('@companion-module/base')
+
 module.exports = async function (self) {
 	self.setFeedbackDefinitions({
 		ChannelState: {
@@ -5,8 +7,8 @@ module.exports = async function (self) {
 			type: 'boolean',
 			label: 'Channel State',
 			defaultStyle: {
-				bgcolor: 0xff0000,
-				color: 0x000000,
+				bgcolor: combineRgb(255, 0, 0),
+				color: combineRgb(0, 0, 0),
 			},
 			options: [
 				{
@@ -27,5 +29,104 @@ module.exports = async function (self) {
 				}
 			},
 		},
+		CCConnected: {
+			name: 'Connected',
+			type: 'boolean',
+			label: 'Connected to CyberCaster',
+			defaultStyle: {
+				bgcolor: combineRgb(0, 255, 0),
+				color: combineRgb(255, 255, 255),
+			},
+			options: [],
+			callback: () => {
+				return self?.connection.isConnected
+			},
+		},
+		hasSpeaker: {
+			name: 'Has speaker',
+			type: 'boolean',
+			label: 'Checks speaker length',
+			defaultStyle: {
+				bgcolor: combineRgb(255, 0, 0),
+				color: combineRgb(0, 0, 0),
+			},
+			options: [],
+			callback: (feedback) => {
+				const speaker = self.getVariableValue('speaker')
+				console.log('Has speaker feedback')
+				console.log(speaker)
+				return speaker && speaker.length > 0
+			},
+		},
+		hasChapter: {
+			name: 'Has chapter',
+			type: 'boolean',
+			label: 'Checks chapter length',
+			defaultStyle: {
+				bgcolor: combineRgb(255, 0, 0),
+				color: combineRgb(0, 0, 0),
+			},
+			options: [],
+			callback: (feedback) => {
+				const chapter = self.getVariableValue('chapter')
+				return chapter && chapter.length > 0
+			},
+		},
+		isPaused: {
+			name: "Broadcast paused",
+			type: "boolean",
+			label: "CyberCaster Broadcast is paused",
+			defaultStyle: {
+				bgcolor: combineRgb(255, 0, 0),
+				color: combineRgb(0, 0, 0),
+			},
+			options: [],
+			callback: () => {
+				const state = Number(self.getVariableValue('broadcast_state'))
+				return state === 350
+			}
+		},
+		isLive: {
+			name: "Broadcast live",
+			type: "boolean",
+			label: "CyberCaster Broadcast is live",
+			defaultStyle: {
+				bgcolor: combineRgb(255, 0, 0),
+				color: combineRgb(0, 0, 0),
+			},
+			options: [],
+			callback: () => {
+				const state = Number(self.getVariableValue('broadcast_state'))
+				return state === 300
+			}
+		},
+		isEnded: {
+			name: "Broadcast ended",
+			type: "boolean",
+			label: "CyberCaster Broadcast is ended",
+			defaultStyle: {
+				bgcolor: combineRgb(255, 0, 0),
+				color: combineRgb(0, 0, 0),
+			},
+			options: [],
+			callback: () => {
+				const state = Number(self.getVariableValue('broadcast_state'))
+				return state === 400
+			}
+		},
+		isScheduled: {
+			name: "Broadcast scheduled",
+			type: "boolean",
+			label: "CyberCaster Broadcast is scheduled",
+			defaultStyle: {
+				bgcolor: combineRgb(255, 0, 0),
+				color: combineRgb(0, 0, 0),
+			},
+			options: [],
+			callback: () => {
+				const state = Number(self.getVariableValue('broadcast_state'))
+				return state === 200
+			}
+		}
 	})
 }

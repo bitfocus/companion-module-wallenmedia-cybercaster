@@ -1,0 +1,392 @@
+const { combineRgb } = require('@companion-module/base')
+const {
+	chapterUpIcon,
+	onlineIcon,
+	offlineIcon,
+	speakerClearIcon,
+	chapterDownIcon,
+	chapterTriggerIcon,
+	chapterClearIcon,
+	pauseIcon,
+} = require('./base64icons.js')
+const feedbacks = require('./feedbacks')
+const presets = {}
+
+// presets[`my_first_preset`] = {
+// 	type: 'button', // This must be 'button' for now
+// 	category: 'Test', // This groups presets into categories in the ui. Try to create logical groups to help users find presets
+// 	name: `My button`, // A name for the preset. Shown to the user when they hover over it
+// 	style: {
+// 		// This is the minimal set of style properties you must define
+// 		text: `$(generic-module:some-variable)`, // You can use variables from your module here
+// 		size: 'auto',
+// 		color: combineRgb(255, 255, 255),
+// 		bgcolor: combineRgb(0, 0, 0),
+// 	},
+// 	steps: [
+// 		{
+// 			down: [
+// 				{
+// 					// add an action on down press
+// 					actionId: 'my-action',
+// 					options: {
+// 						// options values to use
+// 						brightness: 100,
+// 					},
+// 				},
+// 			],
+// 			up: [],
+// 		},
+// 	],
+// 	feedbacks: [], // You can add some presets from your module here
+// }
+presets['connection_status'] = {
+	type: 'button',
+	category: 'Info',
+	name: 'Connection status',
+	style: {
+		text: '',
+		size: 'auto',
+		color: combineRgb(255, 255, 255),
+		bgcolor: combineRgb(0, 0, 0),
+		show_topbar: false,
+	},
+	steps: [],
+	feedbacks: [
+		{
+			feedbackId: 'CCConnected',
+			options: {},
+			style: {
+				png64: onlineIcon,
+			},
+		},
+		{
+			feedbackId: 'CCConnected',
+
+			options: {},
+			style: {
+				png64: offlineIcon,
+			},
+			isInverted: true,
+		},
+	],
+}
+presets['viewer_count'] = {
+	type: 'button',
+	category: 'Info',
+	name: 'Viewer count',
+	style: {
+		text: 'Antal tittare\n$(CyberCaster:viewers_current) / $(CyberCaster:viewers_max)',
+		size: 'auto',
+		color: combineRgb(255, 255, 255),
+		bgcolor: combineRgb(0, 0, 0),
+		show_topbar: false,
+	},
+}
+presets['current_viewer_count'] = {
+	type: 'button',
+	category: 'Info',
+	name: 'Current viewers',
+	style: {
+		text: '$(CyberCaster:viewers_current)',
+		size: 'auto',
+		color: combineRgb(255, 255, 255),
+		bgcolor: combineRgb(0, 0, 0),
+		show_topbar: false,
+	},
+}
+
+presets['max_viewer_count'] = {
+	type: 'button',
+	category: 'Info',
+	name: 'Max viewers count',
+	style: {
+		text: '$(CyberCaster:viewers_max)',
+		size: 'auto',
+		color: combineRgb(255, 255, 255),
+		bgcolor: combineRgb(0, 0, 0),
+		show_topbar: false,
+	},
+}
+
+presets['clear_speaker'] = {
+	type: 'button',
+	category: 'Speakers',
+	name: 'Clear Speaker',
+	style: {
+		// This is the minimal set of style properties you must define
+		text: ``, // You can use variables from your module here
+		size: 'auto',
+		color: combineRgb(255, 255, 255),
+		bgcolor: combineRgb(0, 0, 0),
+		show_topbar: false,
+		png64: speakerClearIcon,
+	},
+	steps: [
+		{
+			down: [
+				{
+					// add an action on down press
+					actionId: 'set_speaker',
+					options: {
+						// options values to use
+						speaker: '',
+					},
+				},
+			],
+			up: [],
+		},
+	],
+	feedbacks: [
+		{
+			feedbackId: 'hasSpeaker',
+			options: {},
+			style: {
+				// The style property is only valid for 'boolean' feedbacks, and defines the style change it will have.
+				color: combineRgb(255, 255, 255),
+				bgcolor: combineRgb(255, 0, 0),
+			},
+		},
+	],
+}
+presets['clear_chapter'] = {
+	type: 'button',
+	category: 'Chapters',
+	name: 'Clear Chapter',
+	style: {
+		// This is the minimal set of style properties you must define
+		text: ``, // You can use variables from your module here
+		size: 'auto',
+		color: combineRgb(255, 255, 255),
+		bgcolor: combineRgb(0, 0, 0),
+		show_topbar: false,
+		png64: chapterClearIcon,
+	},
+	steps: [
+		{
+			down: [
+				{
+					// add an action on down press
+					actionId: 'set_chapter',
+					options: {
+						// options values to use
+						chapter: '',
+					},
+				},
+			],
+			up: [],
+		},
+	],
+	feedbacks: [
+		{
+			feedbackId: 'hasChapter',
+			options: {},
+			style: {
+				// The style property is only valid for 'boolean' feedbacks, and defines the style change it will have.
+				color: combineRgb(255, 255, 255),
+				bgcolor: combineRgb(255, 0, 0),
+			},
+		},
+	],
+}
+presets['chapter_up'] = {
+	type: 'button',
+	category: 'Chapters',
+	name: 'Chapter Up',
+	style: {
+		// This is the minimal set of style properties you must define
+		text: ``, // You can use variables from your module here
+		size: 'auto',
+		color: combineRgb(255, 255, 255),
+		bgcolor: combineRgb(0, 0, 0),
+		show_topbar: false,
+		png64: chapterUpIcon,
+	},
+	steps: [
+		{
+			down: [
+				{
+					// add an action on down press
+					actionId: 'chapterUp',
+					options: {
+						// options values to use
+					},
+				},
+			],
+			up: [],
+		},
+	],
+	feedbacks: [],
+}
+presets['chapter_down'] = {
+	type: 'button',
+	category: 'Chapters',
+	name: 'Chapter Down',
+	style: {
+		// This is the minimal set of style properties you must define
+		text: ``, // You can use variables from your module here
+		size: 'auto',
+		color: combineRgb(255, 255, 255),
+		bgcolor: combineRgb(0, 0, 0),
+		show_topbar: false,
+		png64: chapterDownIcon,
+	},
+	steps: [
+		{
+			down: [
+				{
+					// add an action on down press
+					actionId: 'chapterDown',
+					options: {
+						// options values to use
+					},
+				},
+			],
+			up: [],
+		},
+	],
+	feedbacks: [],
+}
+presets['chapter_trigger'] = {
+	type: 'button',
+	category: 'Chapters',
+	name: 'Chapter Trigger',
+	style: {
+		// This is the minimal set of style properties you must define
+		text: ``, // You can use variables from your module here
+		size: 'auto',
+		color: combineRgb(255, 255, 255),
+		bgcolor: combineRgb(0, 0, 0),
+		show_topbar: false,
+		png64: chapterTriggerIcon,
+	},
+	steps: [
+		{
+			down: [
+				{
+					// add an action on down press
+					actionId: 'chapterTrigger',
+					options: {
+						// options values to use
+					},
+				},
+			],
+			up: [],
+		},
+	],
+	feedbacks: [],
+}
+presets['chapter_focus'] = {
+	type: 'button',
+	category: 'Chapters',
+	name: 'Focused Chapter',
+	style: {
+		text: '$(CyberCaster:focused_chapter)',
+		size: 14,
+		color: combineRgb(255, 255, 255),
+		bgcolor: combineRgb(0, 0, 0),
+		show_topbar: false,
+	},
+	steps: [],
+	feedbacks: [],
+}
+
+presets['current_chapter'] = {
+	type: 'button',
+	category: 'Chapters',
+	name: 'Current Chapter',
+	style: {
+		text: '$(CyberCaster:chapter)',
+		color: combineRgb(255, 255, 255),
+		bgcolor: combineRgb(0, 0, 0),
+		show_topbar: false,
+	},
+	steps: [],
+	feedbacks: [],
+}
+
+presets['toggle_pause'] = {
+	type: 'button',
+	category: 'Broadcast',
+	name: 'Toggle Pause',
+	style: {
+		text: ``,
+		size: 'auto',
+		color: combineRgb(255, 255, 255),
+		bgcolor: combineRgb(0, 0, 0),
+		show_topbar: false,
+		png64: pauseIcon,
+	},
+	steps: [{ down: [{ actionId: 'togglePause', options: {} }], up: [] }],
+	feedbacks: [
+		{
+			feedbackId: 'isPaused',
+			options: {},
+			style: {
+				// The style property is only valid for 'boolean' feedbacks, and defines the style change it will have.
+				color: combineRgb(255, 255, 255),
+				bgcolor: combineRgb(255, 0, 0),
+			},
+		},
+	],
+}
+
+presets['broadcast_state'] = {
+	type: 'button',
+	category: 'Info',
+	name: 'Broadcast state',
+	style: {
+		text: `Sändning\nStatus`,
+		size: 14,
+		color: combineRgb(255, 255, 255),
+		bgcolor: combineRgb(0, 0, 0),
+		show_topbar: false,
+	},
+	steps: [],
+	feedbacks: [
+		{
+			feedbackId: 'isScheduled',
+			options: {},
+			style: {
+				// The style property is only valid for 'boolean' feedbacks, and defines the style change it will have.
+				color: combineRgb(67, 67, 67),
+				bgcolor: combineRgb(255, 195, 0),
+				text: 'Sändning\nFöre',
+			},
+		},
+		{
+			feedbackId: 'isLive',
+			options: {},
+			style: {
+				// The style property is only valid for 'boolean' feedbacks, and defines the style change it will have.
+				color: combineRgb(255, 255, 255),
+				bgcolor: combineRgb(60, 140, 60),
+				text: 'Sändning\nLive',
+			},
+		},
+		{
+			feedbackId: 'isPaused',
+			options: {},
+			style: {
+				// The style property is only valid for 'boolean' feedbacks, and defines the style change it will have.
+				color: combineRgb(255, 255, 255),
+				bgcolor: combineRgb(255, 0, 0),
+				text: 'Sändning\nPausad',
+			},
+		},
+		{
+			feedbackId: 'isEnded',
+			options: {},
+			style: {
+				// The style property is only valid for 'boolean' feedbacks, and defines the style change it will have.
+				color: combineRgb(255, 255, 255),
+				bgcolor: combineRgb(70, 60, 140),
+				text: 'Sändning\nAvslutad',
+			},
+		},
+	],
+}
+
+module.exports = async function (self) {
+	self.setPresetDefinitions(presets)
+}
