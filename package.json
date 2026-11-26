@@ -5,7 +5,8 @@
 	"type": "module",
 	"scripts": {
 		"format": "prettier -w .",
-		"package": "companion-module-build"
+		"package": "companion-module-build",
+		"selfcheck": "node tools/selfcheck.mjs"
 	},
 	"license": "MIT",
 	"repository": {

@@ -30,13 +30,44 @@ The connection also feeds CyberCaster's live state back into Companion as variab
 current and next speaker, current and focused chapter, viewer counts, broadcast state.
 
 That matters because Companion variables are shared across _every_ connection. The
-speaker name CyberCaster is showing to viewers can drive a **vMix lower third**, an OBS
-text source, or a title on any other device Companion talks to. One name, entered once,
-appearing consistently everywhere — instead of an operator typing it twice and the stream
-and the lower third disagreeing.
+speaker name CyberCaster is showing to viewers becomes available to any of the hundreds
+of devices and applications Companion drives — a **vMix** lower third, an **OBS** text
+source, a switcher, a recorder. One name, entered once, consistent everywhere, instead
+of an operator typing it twice and the stream and the titles disagreeing.
 
-The same goes for viewer counts and broadcast state: put them on a button, drive a
-tally light, or trigger something when the stream goes live.
+The same goes for viewer counts and broadcast state: put them on a button, drive a tally
+light, or trigger something the moment the stream goes live.
+
+## The bridge: from the voting system to the whole gallery
+
+The useful part is where that chain _starts_.
+
+CyberCaster does not only take instructions from an operator. It can also listen to the
+council's voting system, so when a speaker is triggered in the chamber, CyberCaster
+already knows — it shows that speaker to viewers and writes the moment into the
+recording's index.
+
+This module carries that same event one step further, into Companion, and from there to
+everything else in the gallery.
+
+```
+   voting system
+         │
+         ▼
+    CyberCaster ──────────► viewers, and the on-demand index
+         │
+         ▼  (this module)
+     Companion
+         │
+         ▼
+   vMix · OBS · switchers · lighting · tally · recorders · Stream Deck
+```
+
+So a speaker given the floor in the chamber can light a tally, change a camera, update a
+lower third and appear on an operator's Stream Deck — without anyone typing the name a
+second time, and without any of those systems needing to know the others exist.
+CyberCaster already speaks the voting system's language; Companion already speaks
+everything else's. This module joins the two.
 
 ## What you get
 

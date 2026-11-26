@@ -1,0 +1,34 @@
+name: Self-check
+
+# Companion's shared module-checks workflow validates the manifest and builds the
+# package, but never constructs the module or runs a callback. This fills that gap:
+# it instantiates the module against the real @companion-module/base and verifies
+# the definition shapes, so a breaking change in base -- or a preset added without
+# a matching section entry -- fails here rather than silently in Companion.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  selfcheck:
+    name: Self-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install
+        run: yarn install --immutable
+
+      # No CyberCaster on a runner, so the live-connection section skips itself.
+      - name: Run self-check
+        run: yarn selfcheck
