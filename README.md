@@ -17,12 +17,13 @@ This module puts that on a Stream Deck, and it works in **both directions**.
 
 ## Companion → CyberCaster: run the broadcast from hardware
 
-Step through the agenda, trigger the focused chapter, clear the speaker or chapter
-currently on screen, and pause or resume the stream — without leaving the desk or
-hunting for a browser window.
+Step through the agenda, put a speaker or a chapter on screen, clear either one, and
+pause or resume the stream — without leaving the desk or hunting for a browser window.
 
 Sending a speaker name that CyberCaster has not seen before **creates that speaker on the
-fly**, so an unscheduled contributor can be put on screen from a button.
+fly**, so an unscheduled contributor can be put on screen from a button. A chapter title
+that is not in the agenda is added to it the same way — though chapter titles are matched
+exactly, so for items already on the agenda, copy the text rather than retyping it.
 
 ## CyberCaster → Companion: the broadcast as live variables
 
@@ -73,7 +74,7 @@ everything else's. This module joins the two.
 
 |               |                                                                                                                            |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Actions**   | Set speaker · clear speaker · clear chapter · chapter up, down and trigger · toggle pause                                  |
+| **Actions**   | Set speaker · set chapter · clear either · chapter up, down and trigger · toggle pause                                     |
 | **Feedbacks** | Connected · has speaker · has chapter · broadcast scheduled / live / paused / ended                                        |
 | **Variables** | Speaker, next speaker, chapter, focused chapter, viewer counts, broadcast state, voting and Q&A URLs, video and client IDs |
 | **Presets**   | Ready-made buttons grouped into Info, Speakers, Chapters and Broadcast — in **English or Swedish**                         |

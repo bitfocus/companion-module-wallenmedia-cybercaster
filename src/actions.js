@@ -22,7 +22,8 @@ export function UpdateActions(self) {
 					id: 'chapter',
 					type: 'textinput',
 					label: 'Title',
-					tooltip: 'Send an empty title to clear the chapter',
+					tooltip:
+						'Must match an agenda item exactly, or it is added to the agenda as a new item. Send an empty title to clear the chapter. Needs CyberCaster 36 or later.',
 				},
 			],
 			callback: async (event) => {
