@@ -1,3 +1,30 @@
+/**
+ * Send one command to CyberCaster, or say why it did not go.
+ *
+ * Every action goes through here so that a press with nothing connected is
+ * reported as such. Logging the command at 'info' regardless would read in the
+ * log exactly like a press that worked.
+ *
+ * @param {object} self the module instance
+ * @param {object} payload the command, as CyberCaster expects it
+ * @param {string} description what the press meant, for the log
+ * @returns {boolean} whether it was sent
+ */
+function sendCommand(self, payload, description) {
+	if (!self?.connection?.isConnected) {
+		self?.log('warn', `${description}: not connected to CyberCaster, command dropped`)
+		return false
+	}
+
+	self.log('info', description)
+	// The trailing newline delimits the command. CyberCaster parses the whole chunk
+	// today and JSON.parse ignores trailing whitespace, so this is harmless now and
+	// is what it needs once it buffers and splits like this module does -- without
+	// it, two presses close together coalesce into one chunk and both are dropped.
+	self.connection.send(`${JSON.stringify(payload)}\n`)
+	return true
+}
+
 export function UpdateActions(self) {
 	self.setActionDefinitions({
 		set_speaker: {
@@ -11,8 +38,7 @@ export function UpdateActions(self) {
 				},
 			],
 			callback: async (event) => {
-				self?.log('info', `Set speaker to ${event.options.speaker}`)
-				self.connection?.isConnected && self.connection.send(JSON.stringify({ speaker: event.options.speaker }))
+				sendCommand(self, { speaker: event.options.speaker }, `Set speaker to ${event.options.speaker}`)
 			},
 		},
 		set_chapter: {
@@ -27,56 +53,46 @@ export function UpdateActions(self) {
 				},
 			],
 			callback: async (event) => {
-				self?.log('info', `Set chapter to ${event.options.chapter}`)
-				self.connection?.isConnected && self.connection.send(JSON.stringify({ chapter: event.options.chapter }))
+				sendCommand(self, { chapter: event.options.chapter }, `Set chapter to ${event.options.chapter}`)
 			},
 		},
 		chapterUp: {
 			name: 'Chapter up',
 			options: [],
-			callback: (event) => {
-				self?.log('info', 'Chapter up action')
-				self.connection?.isConnected && self.connection.send(JSON.stringify({ navigate: 'chapter_up' }))
+			callback: () => {
+				sendCommand(self, { navigate: 'chapter_up' }, 'Chapter up action')
 			},
 		},
 		chapterDown: {
 			name: 'Chapter down',
 			options: [],
 			callback: () => {
-				self?.log('info', 'Chapter down action')
-				self.connection?.isConnected && self.connection.send(JSON.stringify({ navigate: 'chapter_down' }))
+				sendCommand(self, { navigate: 'chapter_down' }, 'Chapter down action')
 			},
 		},
 		chapterTrigger: {
 			name: 'Trigger Chapter',
 			options: [],
-			callback: (action) => {
-				self?.log('info', 'Chapter trigger action')
-				self.connection?.isConnected && self.connection.send(JSON.stringify({ navigate: 'chapter_trigger' }))
+			callback: () => {
+				sendCommand(self, { navigate: 'chapter_trigger' }, 'Chapter trigger action')
 			},
 		},
 		togglePause: {
 			name: 'Toggle Pause',
 			options: [],
 			callback: () => {
-				self?.log('info', 'Toggle pause action')
-				//kan man läsa lokala variabler här?
-				try {
-					const state = Number(self.getVariableValue('broadcast_state'))
-					if (state === 300) {
-						// Vi är live, skicka pause
-						self.log('debug', `send state 350 to CC`)
-						self.connection?.isConnected && self.connection.send(JSON.stringify({ state: 350 }))
-					} else if (state === 350) {
-						// vi är pausade skicka live
-						self.log('debug', `send state 300 to CC`)
-						self.connection?.isConnected && self.connection.send(JSON.stringify({ state: 300 }))
-					} else {
-						self.log('debug', `No action needed, state = ${state}`)
-					}
-					self.log('info', `Toggle pause action, state = ${state}`)
-				} catch (error) {
-					self.log('error', error?.message)
+				// The broadcast state comes from CyberCaster as a variable, so a toggle
+				// is decided here rather than asked for.
+				const state = Number(self.getVariableValue('broadcast_state'))
+
+				if (state === 300) {
+					// Live, so pause.
+					sendCommand(self, { state: 350 }, 'Toggle pause: live, sending pause')
+				} else if (state === 350) {
+					// Paused, so resume.
+					sendCommand(self, { state: 300 }, 'Toggle pause: paused, sending live')
+				} else {
+					self.log('info', `Toggle pause: broadcast is neither live nor paused (state ${state}), nothing to do`)
 				}
 			},
 		},
