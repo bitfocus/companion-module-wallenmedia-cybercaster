@@ -1,11 +1,24 @@
 import { combineRgb } from '@companion-module/base'
 
+/**
+ * Which feedbacks read which variable, so an incoming update only re-checks the
+ * feedbacks it can actually change. Variables not listed here -- the viewer
+ * counts above all, which update constantly -- drive no feedback at all.
+ */
+export const FeedbacksByVariable = {
+	speaker: ['hasSpeaker'],
+	chapter: ['hasChapter'],
+	broadcast_state: ['isPaused', 'isLive', 'isEnded', 'isScheduled'],
+}
+
+const isFilled = (value) => typeof value === 'string' && value.length > 0
+
 export async function UpdateFeedbacks(self) {
 	self.setFeedbackDefinitions({
 		CCConnected: {
 			name: 'Connected',
 			type: 'boolean',
-			label: 'Connected to CyberCaster',
+			description: 'True while the module has a live connection to CyberCaster',
 			defaultStyle: {
 				bgcolor: combineRgb(0, 255, 0),
 				color: combineRgb(255, 255, 255),
@@ -18,37 +31,33 @@ export async function UpdateFeedbacks(self) {
 		hasSpeaker: {
 			name: 'Has speaker',
 			type: 'boolean',
-			label: 'Checks speaker length',
+			description: 'True while CyberCaster has a current speaker',
 			defaultStyle: {
 				bgcolor: combineRgb(255, 0, 0),
 				color: combineRgb(0, 0, 0),
 			},
 			options: [],
-			callback: (feedback) => {
-				const speaker = self.getVariableValue('speaker')
-				console.log('Has speaker feedback')
-				console.log(speaker)
-				return speaker && speaker.length > 0
+			callback: () => {
+				return isFilled(self.getVariableValue('speaker'))
 			},
 		},
 		hasChapter: {
 			name: 'Has chapter',
 			type: 'boolean',
-			label: 'Checks chapter length',
+			description: 'True while CyberCaster has a current chapter',
 			defaultStyle: {
 				bgcolor: combineRgb(255, 0, 0),
 				color: combineRgb(0, 0, 0),
 			},
 			options: [],
-			callback: (feedback) => {
-				const chapter = self.getVariableValue('chapter')
-				return chapter && chapter.length > 0
+			callback: () => {
+				return isFilled(self.getVariableValue('chapter'))
 			},
 		},
 		isPaused: {
 			name: 'Broadcast paused',
 			type: 'boolean',
-			label: 'CyberCaster Broadcast is paused',
+			description: 'CyberCaster Broadcast is paused',
 			defaultStyle: {
 				bgcolor: combineRgb(255, 0, 0),
 				color: combineRgb(0, 0, 0),
@@ -62,7 +71,7 @@ export async function UpdateFeedbacks(self) {
 		isLive: {
 			name: 'Broadcast live',
 			type: 'boolean',
-			label: 'CyberCaster Broadcast is live',
+			description: 'CyberCaster Broadcast is live',
 			defaultStyle: {
 				bgcolor: combineRgb(255, 0, 0),
 				color: combineRgb(0, 0, 0),
@@ -76,7 +85,7 @@ export async function UpdateFeedbacks(self) {
 		isEnded: {
 			name: 'Broadcast ended',
 			type: 'boolean',
-			label: 'CyberCaster Broadcast is ended',
+			description: 'CyberCaster Broadcast is ended',
 			defaultStyle: {
 				bgcolor: combineRgb(255, 0, 0),
 				color: combineRgb(0, 0, 0),
@@ -90,7 +99,7 @@ export async function UpdateFeedbacks(self) {
 		isScheduled: {
 			name: 'Broadcast scheduled',
 			type: 'boolean',
-			label: 'CyberCaster Broadcast is scheduled',
+			description: 'CyberCaster Broadcast is scheduled',
 			defaultStyle: {
 				bgcolor: combineRgb(255, 0, 0),
 				color: combineRgb(0, 0, 0),

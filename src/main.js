@@ -2,14 +2,19 @@ import { InstanceBase, Regex, InstanceStatus, TCPHelper } from '@companion-modul
 import { UpgradeScripts } from './upgrades.js'
 import { UpdateActions } from './actions.js'
 import { UpdateFeedbacks } from './feedbacks.js'
-import { UpdateVariableDefinitions } from './variables.js'
+import { UpdateVariableDefinitions, pickDeclaredVariables } from './variables.js'
 import { UpdatePresets } from './presets.js'
+import { MessageBuffer, shorten } from './protocol.js'
+import { FeedbacksByVariable } from './feedbacks.js'
 
 export { UpgradeScripts }
 
 export default class ModuleInstance extends InstanceBase {
 	constructor(internal) {
 		super(internal)
+
+		// Reassembles messages off the socket; see protocol.js.
+		this.receiveBuffer = new MessageBuffer()
 	}
 
 	async init(config) {
@@ -38,6 +43,7 @@ export default class ModuleInstance extends InstanceBase {
 	}
 
 	closeConnection() {
+		this.receiveBuffer.clear()
 		if (this.connection) {
 			this.connection.destroy()
 			this.connection = undefined
@@ -46,6 +52,7 @@ export default class ModuleInstance extends InstanceBase {
 
 	openConnection() {
 		this.closeConnection()
+		this.receiveBuffer.clear()
 
 		const { host, port } = this.config ?? {}
 		if (!host || !port) {
@@ -127,40 +134,69 @@ export default class ModuleInstance extends InstanceBase {
 
 	setupConnection(connection) {
 		connection.on('connect', () => {
-			console.log('Connected')
-			// this.updateStatus(InstanceStatus.Ok)
+			this.log('debug', 'Connected to CyberCaster')
 		})
 		connection.on('data', (buffer) => {
-			console.log('Got data')
-			const strData = buffer.toString()
-
-			try {
-				const payload = JSON.parse(strData)
-
-				if (Array.isArray(payload)) {
-					for (const item of payload) {
-						this.setVariableValues(item)
-					}
-				} else {
-					this.setVariableValues(payload)
-				}
-
-				// for (const keypair of Object.entries(payload)) {
-				// 	console.log(keypair)
-				// }
-				this.checkFeedbacks('hasSpeaker', 'hasChapter', 'isPaused', 'isLive', 'isEnded', 'isScheduled')
-			} catch (err) {
-				console.log('Error parsing data')
+			const { messages, overflow } = this.receiveBuffer.push(buffer.toString())
+			if (overflow) {
+				this.log('warn', 'Discarded an unfinished CyberCaster message that grew past the receive buffer')
 			}
-			console.log(`Received: ${strData}`)
+			for (const message of messages) {
+				this.handleMessage(message)
+			}
 		})
 		connection.on('status_change', (status, message) => {
-			console.log('Connection got a status change', message)
+			this.log('debug', `Connection status: ${status}${message ? ` (${message})` : ''}`)
 			this.checkFeedbacks('CCConnected')
 			this.updateStatus(status, message)
 		})
 		connection.on('error', (error) => {
-			console.log('Connection got an error', error)
+			this.log('error', `Connection error: ${error?.message ?? error}`)
 		})
+	}
+
+	/**
+	 * Apply one complete message from CyberCaster. It arrives either as a state
+	 * object or as an array of them, and is only trusted to be valid JSON.
+	 *
+	 * @param {string} message
+	 */
+	handleMessage(message) {
+		let payload
+		try {
+			payload = JSON.parse(message)
+		} catch (err) {
+			this.log('warn', `Failed to parse CyberCaster message: ${err.message} -- ${shorten(message)}`)
+			return
+		}
+
+		const values = {}
+		const ignored = new Set()
+
+		for (const item of Array.isArray(payload) ? payload : [payload]) {
+			const picked = pickDeclaredVariables(item)
+			if (!picked) {
+				this.log('warn', `Ignored a CyberCaster message that is not an object: ${shorten(JSON.stringify(item))}`)
+				continue
+			}
+			Object.assign(values, picked.values)
+			for (const key of picked.ignored) ignored.add(key)
+		}
+
+		if (ignored.size > 0) {
+			this.log('debug', `Ignored unknown or unusable keys from CyberCaster: ${[...ignored].join(', ')}`)
+		}
+
+		const changed = Object.keys(values)
+		if (changed.length === 0) return
+
+		this.setVariableValues(values)
+
+		// Only the feedbacks that read a variable that just changed. Viewer counts
+		// arrive constantly and drive no feedback.
+		const feedbacks = new Set(changed.flatMap((id) => FeedbacksByVariable[id] ?? []))
+		if (feedbacks.size > 0) {
+			this.checkFeedbacks(...feedbacks)
+		}
 	}
 }
